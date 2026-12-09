@@ -259,21 +259,19 @@ def obtener_categoria_edad(nombre_tecnico):
 # ---------------------------------------------------------
 # 3. BASE DE DATOS Y CONEXIÓN
 # ---------------------------------------------------------
-# 1. Cambiamos la conexión a SQLite local
-DATABASE_URL = "sqlite:///futbol_local.db"
+DATABASE_URL = st.secrets["DATABASE_URL"]
 
 @st.cache_resource
 def obtener_motor():
     return create_engine(DATABASE_URL)
 
-@st.cache_data(ttl=60)  # Ajustado a 60 seg para ver cambios rápidos al actualizar
+@st.cache_data(ttl=600)
 def cargar_tablas():
     engine = obtener_motor()
-    # Consulta adaptada a SQLite (sqlite_master en lugar de information_schema)
-    df = pd.read_sql("SELECT name AS table_name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;", engine)
+    df = pd.read_sql("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;", engine)
     return df['table_name'].tolist()
 
-@st.cache_data(ttl=60)
+@st.cache_data(ttl=300)
 def consultar_tabla(nombre_tabla):
     engine = obtener_motor()
     return pd.read_sql(f'SELECT * FROM "{nombre_tabla}";', engine)
