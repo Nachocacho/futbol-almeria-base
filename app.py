@@ -12,7 +12,6 @@ st.set_page_config(
 )
 
 # Estilo corporativo con fondo verde césped y tarjetas blancas de alto contraste
-# (el bloque de estilos venía vacío en el texto copiado)
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
@@ -235,22 +234,46 @@ def obtener_nombre_real(nombre_tecnico):
         return MAPEO_NOMBRES[clave]
     return clave.replace("_", " ").title()
 
+# Orden en el que aparecen las categorías de edad en el primer desplegable
+ORDEN_CATEGORIAS = ["Senior", "Juvenil", "Cadete", "Infantil", "Alevín", "Benjamín", "Prebenjamín", "Otras"]
+
+def obtener_categoria_edad(nombre_tecnico):
+    """Deduce la categoría de edad (Senior, Juvenil, Cadete...) a partir del nombre técnico de la tabla."""
+    clave = nombre_tecnico.replace("clasificacion_", "").replace("partidos_", "").lower()
+    if "prebenjamin" in clave:
+        return "Prebenjamín"
+    if "benjamin" in clave:
+        return "Benjamín"
+    if "alevin" in clave:
+        return "Alevín"
+    if "infantil" in clave:
+        return "Infantil"
+    if "cadete" in clave:
+        return "Cadete"
+    if "juvenil" in clave:
+        return "Juvenil"
+    if "senior" in clave or "rfef" in clave:
+        return "Senior"
+    return "Otras"
+
 # ---------------------------------------------------------
 # 3. BASE DE DATOS Y CONEXIÓN
 # ---------------------------------------------------------
-DATABASE_URL = st.secrets["DATABASE_URL"]
+# 1. Cambiamos la conexión a SQLite local
+DATABASE_URL = "sqlite:///futbol_local.db"
 
 @st.cache_resource
 def obtener_motor():
     return create_engine(DATABASE_URL)
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=60)  # Ajustado a 60 seg para ver cambios rápidos al actualizar
 def cargar_tablas():
     engine = obtener_motor()
-    df = pd.read_sql("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;", engine)
+    # Consulta adaptada a SQLite (sqlite_master en lugar de information_schema)
+    df = pd.read_sql("SELECT name AS table_name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;", engine)
     return df['table_name'].tolist()
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=60)
 def consultar_tabla(nombre_tabla):
     engine = obtener_motor()
     return pd.read_sql(f'SELECT * FROM "{nombre_tabla}";', engine)
@@ -294,8 +317,17 @@ def estandarizar_columnas(df):
 # 4. ESTRUCTURA PRINCIPAL DE LA APLICACIÓN
 # ---------------------------------------------------------
 # Cabecera Corporativa Grande
-
-st.markdown(""" <div> <div>  </div> <div> <div> <div>Almeria<span> Regional</span></div> </div> <div>Información Oficial y Rendimiento del Fútbol Provincial</div> </div> </div> """, unsafe_allow_html=True)
+st.markdown("""
+<div class="logo-container">
+    <div class="logo-badge">AR</div>
+    <div class="logo-text-group">
+        <div class="logo-title-row">
+            <div class="logo-title">Almeria<span> Regional</span></div>
+        </div>
+        <div class="logo-subtitle">Información Oficial y Rendimiento del Fútbol Provincial</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 try:
     tablas = cargar_tablas()
@@ -304,11 +336,30 @@ try:
     mapa_categorias = {obtener_nombre_real(t): t for t in tablas_clasif}
 
     if mapa_categorias:
-        # SELECTOR PRINCIPAL DE CATEGORÍA
-        categoria_seleccionada = st.selectbox(
-            "**Seleccionar Categoría / Liga:**",
-            options=sorted(list(mapa_categorias.keys()))
-        )
+        # -----------------------------------------------------
+        # SELECTORES: CATEGORÍA DE EDAD -> LIGA / GRUPO
+        # -----------------------------------------------------
+        # Agrupar las competiciones por categoría de edad
+        grupos_edad = {}
+        for nombre_real, tabla in mapa_categorias.items():
+            cat_edad = obtener_categoria_edad(tabla)
+            grupos_edad.setdefault(cat_edad, []).append(nombre_real)
+
+        categorias_edad = [c for c in ORDEN_CATEGORIAS if c in grupos_edad]
+
+        sel1, sel2 = st.columns(2)
+        with sel1:
+            categoria_edad_sel = st.selectbox(
+                "**Categoría:**",
+                options=categorias_edad,
+                key="sel_categoria_edad"
+            )
+        with sel2:
+            categoria_seleccionada = st.selectbox(
+                "**Competición / Liga:**",
+                options=sorted(grupos_edad[categoria_edad_sel]),
+                key=f"sel_liga_{categoria_edad_sel}"
+            )
 
         tabla_c = mapa_categorias[categoria_seleccionada]
 
@@ -328,7 +379,7 @@ try:
                     (df_p["Categoria"].astype(str).str.contains(categoria_seleccionada, case=False, na=False))
                 ]
 
-       # -----------------------------------------------------
+        # -----------------------------------------------------
         # TARJETAS DE MÉTRICAS RÁPIDAS (3 KPIs UNIFICADOS)
         # -----------------------------------------------------
         k1, k2, k3 = st.columns(3)
