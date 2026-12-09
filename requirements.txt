@@ -2,4 +2,8 @@ streamlit
 pandas
 sqlalchemy
 psycopg
+<<<<<<< HEAD
 psycopg-binary
+=======
+psycopg-binary
+>>>>>>> 01b41f2 (Renombrados scripts de categorías y configurado el lanzador semanal)
