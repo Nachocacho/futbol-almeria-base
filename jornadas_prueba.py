@@ -50,11 +50,7 @@ sesion.headers.update(headers)
 # =====================================================
 # 2. Conexión y tabla
 # =====================================================
-engine = create_engine(URL.create(
-    "postgresql+psycopg",
-    username="postgres",
-    password=os.environ.get("PG_PASSWORD", "2005"),
-    host="localhost", port=5432, database="futbol_db"))
+engine = create_engine("sqlite:///futbol.db")
 
 with engine.begin() as con:
     con.execute(text("""

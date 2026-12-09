@@ -78,7 +78,7 @@ if clasif.empty and df_partidos.empty:
     raise SystemExit("No se encontró nada. Pégame la salida del diagnóstico.")
 
 # 4. Guardar en PostgreSQL
-engine = create_engine("postgresql+psycopg://postgres:2005@localhost:5432/futbol_db")
+engine = create_engine("sqlite:///futbol.db")
 if not clasif.empty:
     clasif.to_sql("clasificacion_2_alevin_f_alm", engine, if_exists="replace", index=False)
 if not df_partidos.empty:

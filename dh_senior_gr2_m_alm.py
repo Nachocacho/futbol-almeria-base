@@ -69,7 +69,7 @@ if clasif.empty and df_partidos.empty:
 
 # 4. Guardar en PostgreSQL (tablas nuevas, no tocan equipos ni partidos)
 print("2. Conectando a PostgreSQL...")
-engine = create_engine("postgresql+psycopg://postgres:2005@localhost:5432/futbol_db")
+engine = create_engine("sqlite:///futbol.db")
 
 print("3. Guardando tablas...")
 if not clasif.empty:
