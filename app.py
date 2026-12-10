@@ -259,19 +259,24 @@ def obtener_categoria_edad(nombre_tecnico):
 # ---------------------------------------------------------
 # 3. BASE DE DATOS Y CONEXIÓN
 # ---------------------------------------------------------
-DATABASE_URL = st.secrets["DATABASE_URL"]
+# 1. Conexión a SQLite local: la ruta se calcula junto a este archivo,
+#    así no depende de la carpeta desde la que ejecutes "streamlit run"
+import os
+RUTA_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "futbol.db")
+DATABASE_URL = f"sqlite:///{RUTA_DB}"
 
 @st.cache_resource
 def obtener_motor():
     return create_engine(DATABASE_URL)
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=60)  # Ajustado a 60 seg para ver cambios rápidos al actualizar
 def cargar_tablas():
     engine = obtener_motor()
-    df = pd.read_sql("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;", engine)
+    # Consulta adaptada a SQLite (sqlite_master en lugar de information_schema)
+    df = pd.read_sql("SELECT name AS table_name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;", engine)
     return df['table_name'].tolist()
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=60)
 def consultar_tabla(nombre_tabla):
     engine = obtener_motor()
     return pd.read_sql(f'SELECT * FROM "{nombre_tabla}";', engine)
@@ -374,7 +379,7 @@ try:
                 df_p = df_p[
                     (df_p["Categoria"].astype(str).str.lower() == categoria_seleccionada.lower()) |
                     (df_p["Categoria"].astype(str).apply(obtener_nombre_real).str.lower() == categoria_seleccionada.lower()) |
-                    (df_p["Categoria"].astype(str).str.contains(categoria_seleccionada, case=False, na=False))
+                    (df_p["Categoria"].astype(str).str.contains(categoria_seleccionada, case=False, na=False, regex=False))
                 ]
 
         # -----------------------------------------------------
@@ -514,7 +519,7 @@ try:
                         j_sel = st.selectbox(
                             "Jornada:",
                             options=["Todas las jornadas"] + [f"Jornada {j}" for j in jornadas_validas],
-                            index=len(jornadas_validas) if jornadas_validas else 0,
+                            index=0,  # "Todas las jornadas" por defecto (usa len(jornadas_validas) para abrir en la última)
                             key=f"j_{categoria_seleccionada}"
                         )
                     else:
@@ -547,6 +552,16 @@ try:
                     st.warning("No hay partidos registrados para los filtros seleccionados.")
             else:
                 st.info("No hay partidos históricos registrados para esta categoría.")
+
+    else:
+        # Diagnóstico: no se encontró ninguna tabla que empiece por "clasificacion_"
+        st.warning("No se ha encontrado ninguna tabla que empiece por 'clasificacion_' en la base de datos.")
+        st.write("**Base de datos que está leyendo la app:**", RUTA_DB)
+        if os.path.exists(RUTA_DB):
+            st.write("**Tamaño del archivo:**", f"{os.path.getsize(RUTA_DB) / 1024:.1f} KB")
+        else:
+            st.write("**El archivo no existe en esa ruta.**")
+        st.write("**Tablas encontradas:**", tablas if tablas else "ninguna (la base de datos está vacía o no existe en esa ruta)")
 
 except Exception as e:
     st.error(f"Error en almeriaregional: {e}")
