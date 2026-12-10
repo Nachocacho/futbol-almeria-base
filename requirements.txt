@@ -1,7 +1,5 @@
-streamlit
-pandas
-sqlalchemy
-psycopg
-
+streamlit 
+pandas 
+sqlalchemy 
 psycopg-binary
 
