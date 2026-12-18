@@ -474,7 +474,7 @@ def main():
             [
                 "Clasificación General",
                 "Jornadas y Resultados",
-                "Líderes y Estadísiticas",
+                "Líderes y Pichichi",
                 "Ficha de Equipo",
                 "Jugadores y Promesas",
                 "Comparador Head-to-Head"
@@ -549,7 +549,7 @@ def main():
     st.markdown(f"""
     <div class="header-box">
         <h1 style="margin:0; color:#FFF; font-weight:800; font-size:2.2rem;">{theme["nombre_oficial"]}</h1>
-        <div style="color:rgba(255,255,255,0.85); font-size:1.0rem; margin-top:4px;">Temporada {temp_sel} </div>
+        <div style="color:rgba(255,255,255,0.85); font-size:1.0rem; margin-top:4px;">Temporada {temp_sel}  </div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -732,10 +732,10 @@ def main():
         ])
 
         with tab_pich:
-            st.markdown("#### Top 15 Máximos Goleadores")
-            df_pichichi = df_jug_std.sort_values(by="Goles", ascending=False).head(15)
-            df_pichichi_clean = df_pichichi[['Jugador', 'Equipo', 'Posición', 'Goles', 'xG', 'Goles/90m', 'Minutos']]
-            html_pich = render_corporate_table(df_pichichi_clean, theme, highlight_zones=False)
+            st.markdown("#### Top 15 Máximos Goleadores ")
+            df_goleadores = df_jug_std.sort_values(by="Goles", ascending=False).head(15)
+            df_goleadores_clean = df_goleadores[['Jugador', 'Equipo', 'Posición', 'Goles', 'xG', 'Goles/90m', 'Minutos']]
+            html_pich = render_corporate_table(df_goleadores_clean, theme, highlight_zones=False)
             st.markdown(html_pich, unsafe_allow_html=True)
 
         with tab_asist:
