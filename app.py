@@ -474,7 +474,7 @@ def main():
             [
                 "Clasificación General",
                 "Jornadas y Resultados",
-                "Líderes y Pichichi",
+                "Líderes y Estadísiticas",
                 "Ficha de Equipo",
                 "Jugadores y Promesas",
                 "Comparador Head-to-Head"
@@ -725,14 +725,14 @@ def main():
         st.markdown("<br>", unsafe_allow_html=True)
 
         tab_pich, tab_asist, tab_disp_goles, tab_disp_ast = st.tabs([
-            "Pichichi (Solo Goles)", 
-            "Asistencias (Solo Asist.)", 
+            "Goleadores ", 
+            "Asistencias ", 
             "Rendimiento de Cara a Puerta (xG vs Goles)", 
             "Rendimiento en Creación (xAG vs Asistencias)"
         ])
 
         with tab_pich:
-            st.markdown("#### Top 15 Máximos Goleadores (Pichichi)")
+            st.markdown("#### Top 15 Máximos Goleadores")
             df_pichichi = df_jug_std.sort_values(by="Goles", ascending=False).head(15)
             df_pichichi_clean = df_pichichi[['Jugador', 'Equipo', 'Posición', 'Goles', 'xG', 'Goles/90m', 'Minutos']]
             html_pich = render_corporate_table(df_pichichi_clean, theme, highlight_zones=False)
