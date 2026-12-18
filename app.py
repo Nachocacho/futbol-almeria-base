@@ -245,7 +245,7 @@ def calcular_clasificacion_completa(df_partidos, df_equipos=None):
             'GC': d['GC'],
             'DG': dg,
             'Pts': d['Pts'],
-            'Ultimos_5': racha_str
+            'Ultimos 5': racha_str
         })
         
     df_clas = pd.DataFrame(lista)
@@ -549,7 +549,7 @@ def main():
     st.markdown(f"""
     <div class="header-box">
         <h1 style="margin:0; color:#FFF; font-weight:800; font-size:2.2rem;">{theme["nombre_oficial"]}</h1>
-        <div style="color:rgba(255,255,255,0.85); font-size:1.0rem; margin-top:4px;">Temporada {temp_sel} • Plataforma Oficial de Análisis Estadístico</div>
+        <div style="color:rgba(255,255,255,0.85); font-size:1.0rem; margin-top:4px;">Temporada {temp_sel} </div>
     </div>
     """, unsafe_allow_html=True)
 
